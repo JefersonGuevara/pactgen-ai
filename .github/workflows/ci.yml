@@ -1,0 +1,79 @@
+# Integración continua de PactGen-AI (Tarea 4; memoria, Tablas 17 y 18, evidencia del OE3).
+# Compila los tres módulos y ejecuta sus pruebas, prueba el plugin Maven en modo replay y comprueba la convención
+# de estados del proveedor. Nunca llama al modelo (sin secretos ni ANTHROPIC_API_KEY) y no toca contratos de
+# P2, P3 ni P5. No modifica la herramienta congelada (experimento-v1).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar, probar y plugin en replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Compila pactgen-core, pactgen-cli y pactgen-maven-plugin y ejecuta las 37 pruebas de pactgen-core
+      - name: Compilar y pruebas unitarias
+        run: mvn -B -ntp verify
+
+      # El ejemplo usa el plugin desde el repositorio local de Maven
+      - name: Instalar el plugin
+        run: mvn -B -ntp -q install -DskipTests
+
+      # generate (replay de runs/2026-11-18_21-53-22_customers-service_haiku-4-5/raw, createPet), mvn test y validate
+      - name: Plugin Maven en replay (examples/plugin-consumer)
+        run: mvn -B -ntp -f examples/plugin-consumer/pom.xml verify
+
+      # Convención de los estados del proveedor: ProviderStates frente a experiment/PROTOCOLO_SESION.md.
+      # Las clases de verificación necesitan contratos y no se ejecutan en CI.
+      - name: Convención de estados (arnés de piggymetrics)
+        run: mvn -B -ntp -f validation/provider-verification/piggymetrics/pom.xml test -Dtest=ProviderStatesTest
+
+      - name: Resumen
+        if: always()
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          grupos = {
+              "Pruebas unitarias (pactgen-core)": "pactgen-core/target/surefire-reports/TEST-*.xml",
+              "Ejemplo del plugin (P1 createPet, replay)": "examples/plugin-consumer/target/surefire-reports/TEST-*.xml",
+              "Convención de estados (ProviderStatesTest)": "validation/provider-verification/piggymetrics/target/surefire-reports/TEST-*.xml",
+          }
+          print("### Pruebas\n\n| Conjunto | Pruebas | Fallos | Errores | Omitidas |\n|---|---|---|---|---|")
+          for nombre, patron in grupos.items():
+              t = f = e = s = 0
+              for x in glob.glob(patron):
+                  r = ET.parse(x).getroot()
+                  t += int(r.get("tests", 0)); f += int(r.get("failures", 0))
+                  e += int(r.get("errors", 0)); s += int(r.get("skipped", 0))
+              print(f"| {nombre} | {t} | {f} | {e} | {s} |")
+          EOF
+
+      - name: Artefactos (contrato del ejemplo e informes de surefire)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pactgen-ci-${{ github.sha }}
+          retention-days: 90
+          if-no-files-found: warn
+          path: |
+            examples/plugin-consumer/target/pacts/*.json
+            pactgen-core/target/surefire-reports/
+            examples/plugin-consumer/target/surefire-reports/
+            validation/provider-verification/piggymetrics/target/surefire-reports/

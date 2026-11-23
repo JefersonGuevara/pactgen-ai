@@ -1,5 +1,7 @@
 # PactGen-AI
 
+[![CI](https://github.com/JefersonGuevara/pactgen-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/JefersonGuevara/pactgen-ai/actions/workflows/ci.yml)
+
 Herramienta de código abierto que genera **pruebas de contrato Pact V4** (consumidor, JUnit 5 + Pact JVM) para microservicios Spring Boot a partir de **especificaciones OpenAPI 3.x** mediante LLMs. El modelo, sus parámetros y el prompt quedan fijados y archivados, de modo que cada ejecución es reproducible.
 
 > Trabajo Fin de Máster — Máster Universitario en Ingeniería de Software y Sistemas Informáticos (UNIR).
@@ -35,6 +37,13 @@ mvn -B verify      # compila los tres módulos y ejecuta las pruebas de pactgen-
 ```
 
 La CLI queda en `pactgen-cli/target/pactgen.jar`.
+
+**Integración continua** (`.github/workflows/ci.yml`, GitHub Actions, en cada *push* y *pull request* a `main`):
+- compila los tres módulos y ejecuta las 37 pruebas;
+- ejecuta el ejemplo del plugin en modo *replay* (genera, prueba y valida `createPet` de P1);
+- comprueba la convención de estados del proveedor (`ProviderStatesTest`).
+
+Nunca llama al modelo ni usa secretos. El contrato generado y los informes de las pruebas quedan como artefacto de cada ejecución.
 
 ## Uso
 

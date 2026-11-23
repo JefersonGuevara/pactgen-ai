@@ -1,0 +1,4 @@
+# Los OpenAPI de prueba de pactgen-core deben llegar con LF aunque core.autocrlf = true (clones de Windows):
+# OpenApiDiffTest les aplica sustituciones de texto escritas con saltos de línea LF.
+# No incluye validation/microservices.
+pactgen-core/src/test/resources/**/*.yaml text eol=lf
