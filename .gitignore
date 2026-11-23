@@ -6,3 +6,6 @@ examples/spike-consumer/src/test/java/pactgen/
 examples/spike-consumer/pactgen/
 /pactgen/
 *.zip
+
+# Ensayo del experimento (sesión 0): proyectos y ejecuciones de prueba, no son datos
+/experiment/workspace/s0/
