@@ -7,7 +7,6 @@ Un **bloque** es un proveedor en una condición (manual o PactGen-AI). Duración
 - [ ] `git pull` y `git status` limpio. La herramienta está en la etiqueta `experimento-v1` (`git describe --tags`).
 - [ ] `mvn -B clean verify` en verde y `pactgen-cli\target\pactgen.jar` generado.
 - [ ] Dependencias de Maven descargadas: `mvn -q -f experiment\plantilla-consumidor\pom.xml dependency:resolve`.
-- [ ] Pact Broker arrancado si se va a publicar (no forma parte de la medición).
 - [ ] `$env:ANTHROPIC_API_KEY` definida solo en esta sesión de PowerShell.
 - [ ] Notificaciones silenciadas; cronómetro y `datos\registro_tiempos.csv` abiertos.
 
@@ -55,3 +54,73 @@ La convención se fijó antes de la sesión 1 y coincide con la que reconoce el 
 - Las pruebas no se modifican después de conocer los cambios incompatibles (mutantes).
 - Si un bloque se interrumpe, se anota la pausa; si se pierde, se repite al día siguiente y se documenta.
 - Cualquier desviación del protocolo se anota en `observaciones` y se reporta en la memoria.
+
+## Después de la sesión 2
+
+Fase 3 del experimento: la medición automática y la evaluación de Q_sem. No se cronometra. Antes de empezar, comprueba lo siguiente:
+- las pruebas de los diez bloques ya están confirmadas en git;
+- cada bloque tiene su contrato en `target\pacts`, producido por `mvn test` durante la sesión.
+
+A partir de aquí ya no rige el ciego de la regla 1. Aun así, **no se modifica ninguna prueba**: los fallos se anotan y se analizan tal cual.
+
+Todos los comandos se ejecutan desde la raíz del repositorio, en una ventana con `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
+Carpeta de cada bloque (según `asignacion.md`):
+
+| Proveedor | Manual | PactGen-AI (ejecución 1, revisada) |
+|---|---|---|
+| P1 | `experiment\workspace\s2\P1-manual` | `experiment\workspace\s1\P1-pactgen-run1` |
+| P2 | `experiment\workspace\s1\P2-manual` | `experiment\workspace\s2\P2-pactgen-run1` |
+| P3 | `experiment\workspace\s1\P3-manual` | `experiment\workspace\s2\P3-pactgen-run1` |
+| P4 | `experiment\workspace\s2\P4-manual` | `experiment\workspace\s1\P4-pactgen-run1` |
+| P5 | `experiment\workspace\s1\P5-manual` | `experiment\workspace\s2\P5-pactgen-run1` |
+
+```powershell
+$bloques = @{
+  P1 = @{ manual = 's2\P1-manual'; pactgen = 's1\P1-pactgen-run1' }
+  P2 = @{ manual = 's1\P2-manual'; pactgen = 's2\P2-pactgen-run1' }
+  P3 = @{ manual = 's1\P3-manual'; pactgen = 's2\P3-pactgen-run1' }
+  P4 = @{ manual = 's2\P4-manual'; pactgen = 's1\P4-pactgen-run1' }
+  P5 = @{ manual = 's1\P5-manual'; pactgen = 's2\P5-pactgen-run1' }
+}
+```
+
+1. **Línea base de cada contrato.** Verifica los diez contratos contra el proveedor sin mutar. Si una interacción falla en la línea base, anótalo en `observaciones`; en el paso 2 esa interacción no cuenta.
+   ```powershell
+   foreach ($p in 'P1','P2','P3','P4','P5') { foreach ($cond in 'manual','pactgen') {
+     .\validation\provider-verification\verificar.ps1 -Proveedor $p -Pacts "experiment\workspace\$($bloques[$p][$cond])\target\pacts"
+   } }
+   ```
+2. **Mutantes** (35, prerregistrados en `validation/breaking-changes/README.md`). Se ejecuta una vez por proveedor y condición, y cada ejecución escribe el CSV que lee `analizar.py`:
+   ```powershell
+   foreach ($p in 'P1','P2','P3','P4','P5') { foreach ($cond in 'manual','pactgen') {
+     .\validation\breaking-changes\mutar.ps1 -Proveedor $p -Pacts "experiment\workspace\$($bloques[$p][$cond])\target\pacts" `
+       -Salida "validation\breaking-changes\resultados\$cond-$p.csv"
+   } }
+   ```
+3. **Ablación de los filtros.** Regenera cada proveedor en *replay* desde las respuestas crudas de su ejecución 1 (`experiment\datos\runs`), con filtros y sin ellos (`--no-filters`). Ejecuta las pruebas en una carpeta temporal y escribe las interacciones y el TC_rate de cada variante en `experiment\datos\ablacion.csv`:
+   ```powershell
+   .\experiment\ablacion.ps1
+   ```
+4. **Paquetes ciegos de Q_sem** (40: 20 operaciones × 2 condiciones). La clave y los paquetes se guardan **fuera del repositorio**:
+   ```powershell
+   $privado = "$env:USERPROFILE\pactgen-privado"
+   python experiment\evaluacion\anonimizar.py --workspace experiment\workspace --openapi-dir validation\microservices `
+     --salida "$privado\paquetes" --clave "$privado\clave.csv" --semilla 20261207
+   ```
+   No abras `clave.csv` hasta el paso 6.
+5. **Entrega al evaluador.** Envía:
+   - la carpeta `paquetes`, con los 40 paquetes y su hoja `rubrica_evaluador.csv`;
+   - `experiment\evaluacion\instrucciones_evaluador.md`;
+   - `experiment\evaluacion\calibracion\`;
+   - `experiment\evaluacion\consentimiento_evaluador.md`.
+
+   Los dos paquetes de calibración se puntúan juntos antes de empezar y no cuentan. Cada evaluador escribe su identificador (`E1`, `E2`) en la columna `evaluador` de su hoja.
+6. **Al recibir las dos hojas.** Únelas en `rubrica_Qsem.csv`, copia la clave a `clave_anonimizacion.csv` y ejecuta el análisis:
+   ```powershell
+   $hojas = @(Import-Csv "$privado\hoja_E1.csv") + @(Import-Csv "$privado\hoja_E2.csv")
+   $hojas | Export-Csv experiment\evaluacion\rubrica_Qsem.csv -NoTypeInformation -Encoding UTF8
+   Copy-Item "$privado\clave.csv" experiment\evaluacion\clave_anonimizacion.csv
+   python experiment\analisis\analizar.py
+   ```
+   El informe queda en `experiment\analisis\resultados\informe.md`. Confirma en git las hojas, la clave, `ablacion.csv` y los CSV de mutantes.

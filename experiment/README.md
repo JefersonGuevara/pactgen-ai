@@ -8,6 +8,7 @@ Materiales del experimento descrito en la sección 3.4 de la memoria: comparaci�
 | `aleatorizar.py` | Script que reproduce el orden aleatorio |
 | `PROTOCOLO_SESION.md` | Guion paso a paso de cada bloque y reglas del experimento |
 | `preparar.ps1` | Crea el proyecto consumidor de un bloque y muestra los comandos |
+| `ablacion.ps1` | Después de la sesión 2: regenera cada proveedor en *replay*, con filtros y sin ellos, y escribe `datos/ablacion.csv` |
 | `plantilla-consumidor/` | `pom.xml` base (Pact JVM 4.6.17, JUnit 5.11.3, Java 17) |
 | `workspace/s<n>/<Px>-<condición>/` | Pruebas escritas a mano o generadas en cada bloque (se versionan) |
 | `datos/registro_tiempos.csv` | Tiempos y métricas por bloque y ejecución |
