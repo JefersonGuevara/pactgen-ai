@@ -15,6 +15,9 @@ Materiales del experimento descrito en la sección 3.4 de la memoria: comparaci�
 | `datos/runs/` | Bitácora de cada ejecución de la herramienta (`--archive`): manifiesto, respuestas crudas, pruebas |
 | `evaluacion/rubrica_Qsem.csv` | Puntuaciones de calidad semántica (Anexo C) |
 | `evaluacion/consentimiento_evaluador.md` | Consentimiento del segundo evaluador |
+| `evaluacion/anonimizar.py` | Después de la sesión 2: paquetes ciegos de Q_sem (40) y hoja del evaluador; la clave se escribe fuera del repositorio. Pruebas: `python experiment/evaluacion/test_anonimizar.py` |
+| `evaluacion/instrucciones_evaluador.md` | Qué se evalúa, rúbrica (Tabla 23), cómo rellenar la hoja y código de los consumidores reales |
+| `evaluacion/calibracion/` | Dos paquetes de calibración (`GET /vets`, fuera del corpus) con su puntuación de referencia; `generar.py` los regenera |
 
 ## Configuración congelada
 

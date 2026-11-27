@@ -1,7 +1,7 @@
 # Integración continua de PactGen-AI (Tarea 4; memoria, Tablas 17 y 18, evidencia del OE3).
-# Compila los tres módulos y ejecuta sus pruebas, prueba el plugin Maven en modo replay y comprueba la convención
-# de estados del proveedor. Nunca llama al modelo (sin secretos ni ANTHROPIC_API_KEY) y no toca contratos de
-# P2, P3 ni P5. No modifica la herramienta congelada (experimento-v1).
+# Compila los tres módulos y ejecuta sus pruebas, prueba el plugin Maven en modo replay, comprueba la convención
+# de estados del proveedor y ejecuta las pruebas del anonimizador de Q_sem. Nunca llama al modelo (sin secretos
+# ni ANTHROPIC_API_KEY) y no toca contratos de P2, P3 ni P5. No modifica la herramienta congelada (experimento-v1).
 name: CI
 
 on:
@@ -44,6 +44,14 @@ jobs:
       # Las clases de verificación necesitan contratos y no se ejecutan en CI.
       - name: Convención de estados (arnés de piggymetrics)
         run: mvn -B -ntp -f validation/provider-verification/piggymetrics/pom.xml test -Dtest=ProviderStatesTest
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      # Anonimizador de Q_sem (biblioteca estándar): solo contratos sintéticos, nunca datos del experimento
+      - name: Pruebas del anonimizador de Q_sem
+        run: python -m unittest -v experiment/evaluacion/test_anonimizar.py
 
       - name: Resumen
         if: always()

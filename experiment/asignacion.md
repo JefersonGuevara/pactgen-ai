@@ -4,6 +4,11 @@ Diseño contrabalanceado (memoria, sección 3.4.3).
 
 > **Ajuste del protocolo (18 nov 2026, antes de recoger datos).** P1 y P2 intercambian grupo respecto a la versión de la Entrega 2. Motivo: las pruebas generadas para P1 (customers-service) se revisaron durante el desarrollo (17 nov) y el prompt se ajustó con ellas; con P1 en el grupo A, la condición manual de P1 se escribiría después de haber visto la salida de la herramienta. En el grupo B esa exposición previa es la que el diseño contrabalanceado ya contempla. Además, el reparto de operaciones queda más equilibrado (A: 9, B: 11; antes A: 14, B: 6). Los resultados se reportan también sin P1 (análisis de sensibilidad, 12 operaciones), porque P1 se usó para ajustar el prompt. Semilla registrada: **20261128** (`aleatorizar.py`).
 
+> **Ajuste del protocolo (26 nov 2026, antes de recoger datos): qué se evalúa en Q_sem.**
+> - **Se evalúa el contrato resultante, no el código Java.** Las clases manuales pueden agrupar varias operaciones y tienen el estilo del autor. En cambio, el contrato Pact V4 que producen las dos condiciones con `mvn test` es comparable y contiene todo lo que mide la rúbrica (Anexo C, Tabla 23): estados del proveedor, peticiones, respuestas y reglas de coincidencia.
+> - `experiment/evaluacion/anonimizar.py` prepara un paquete Markdown neutro por operación y condición (40). Los paquetes se numeran al azar con la semilla **20261207**, y la clave se guarda fuera del repositorio hasta que los dos evaluadores entregan.
+> - **Normalización.** Para que la forma no delate la condición, se omiten las descripciones, los comentarios con nombres de clase, los nombres de consumidor y proveedor, los metadatos y los generadores. Además, `Content-Type` se reduce al tipo de medio, porque la herramienta añade `charset=UTF-8`, y las claves JSON y las interacciones se ordenan.
+
 | Grupo | Proveedores | Sesión 1 | Sesión 2 |
 |---|---|---|---|
 | A | P2, P3, P5 | Manual | PactGen-AI |

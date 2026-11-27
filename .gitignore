@@ -9,3 +9,4 @@ examples/spike-consumer/pactgen/
 
 # Ensayo del experimento (sesión 0): proyectos y ejecuciones de prueba, no son datos
 /experiment/workspace/s0/
+__pycache__/
