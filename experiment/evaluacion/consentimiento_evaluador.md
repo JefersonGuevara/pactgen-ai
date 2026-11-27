@@ -5,19 +5,21 @@
 
 ## Qué se le pide
 
-Puntuar de 1 a 5, con la rúbrica del Anexo C, la calidad de un conjunto de pruebas de contrato Pact (unas 40, de 20 operaciones REST de proyectos de código abierto). Las pruebas se entregan anonimizadas y en orden aleatorio, sin indicar cómo se obtuvieron. Antes de empezar se hace una calibración con dos ejemplos. Dedicación estimada: 2 a 3 horas.
+Puntuar de 1 a 5, con la rúbrica del Anexo C, la calidad de 40 contratos Pact (uno por operación y origen, de 20 operaciones REST de proyectos de código abierto). Cada contrato se entrega como un documento anonimizado y en orden aleatorio, sin indicar cómo se obtuvo. Antes de empezar se hace una calibración con dos ejemplos. Dedicación estimada: 2 a 3 horas.
 
 ## Condiciones
 
 - La participación es voluntaria y no remunerada. Puede retirarse en cualquier momento sin dar explicaciones.
-- No se evalúa a la persona, sino las pruebas.
+- No se evalúa a la persona, sino los contratos.
 - Las puntuaciones se publican de forma agregada y en el repositorio del trabajo, identificadas solo como «evaluador 2».
 - Su nombre no aparece en la memoria. Sí se describe su perfil profesional de forma general (años de experiencia y tecnologías) y que es compañero de trabajo del investigador.
 - No se trabaja con código, datos ni información de ninguna empresa.
 
 ## Perfil (para la memoria)
 
-- Años de experiencia en desarrollo con Java y Spring: ____
+- Años de experiencia con Java: ____
+- Años de experiencia en pruebas de APIs REST: ____
+- Experiencia con Spring Boot: sí / no
 - Experiencia previa con pruebas de contrato (Pact u otras): sí / no
 - Participación en el diseño o desarrollo de PactGen-AI: no
 

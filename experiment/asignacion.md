@@ -9,6 +9,8 @@ Diseño contrabalanceado (memoria, sección 3.4.3).
 > - `experiment/evaluacion/anonimizar.py` prepara un paquete Markdown neutro por operación y condición (40). Los paquetes se numeran al azar con la semilla **20261207**, y la clave se guarda fuera del repositorio hasta que los dos evaluadores entregan.
 > - **Normalización.** Para que la forma no delate la condición, se omiten las descripciones, los comentarios con nombres de clase, los nombres de consumidor y proveedor, los metadatos y los generadores. Además, `Content-Type` se reduce al tipo de medio, porque la herramienta añade `charset=UTF-8`, y las claves JSON y las interacciones se ordenan.
 
+> **Ajuste del protocolo (27 nov 2026, antes de recoger datos): perfil del segundo evaluador.** La memoria pedía «al menos tres años de experiencia en Java y Spring». Como Q_sem evalúa contratos de API desde el punto de vista del consumidor (ajuste del 26 nov) y no código Spring, el requisito pasa a ser **al menos tres años de experiencia en Java y en pruebas de APIs REST**, sin participación en el diseño ni en el desarrollo de la herramienta. El evaluador seleccionado es un ingeniero de automatización de pruebas que, según su perfil profesional, trabaja con Java desde 2019 y valida APIs REST desde 2018 (Postman, Karate); su perfil no recoge experiencia con Spring Boot. Los datos exactos constan en el consentimiento firmado, que se conserva fuera del repositorio.
+
 | Grupo | Proveedores | Sesión 1 | Sesión 2 |
 |---|---|---|---|
 | A | P2, P3, P5 | Manual | PactGen-AI |
